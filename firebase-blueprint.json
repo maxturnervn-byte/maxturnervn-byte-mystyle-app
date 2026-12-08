@@ -1,0 +1,341 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Boutique catalog item sourced in Vietnam for delivery to Turkmenistan.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Primary product name"
+        },
+        "titleTk": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Product name in Turkmen"
+        },
+        "titleRu": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Product name in Russian"
+        },
+        "descriptionTk": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800,
+          "description": "Short product description in Turkmen"
+        },
+        "descriptionRu": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 800,
+          "description": "Short product description in Russian"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["clothes", "shoes", "luxury", "other"],
+          "description": "Product category"
+        },
+        "priceTmt": {
+          "type": "number",
+          "description": "Customer price in Turkmen Manat (TMT)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 150000,
+          "description": "Asset path, HTTPS URL, or compressed WebP thumbnail"
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Available sizes (up to 16)"
+        },
+        "colors": {
+          "type": "array",
+          "description": "Available color options (up to 12)"
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether item is currently available to order"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Highlighted on storefront"
+        },
+        "createdByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Seller UID who created the product"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "titleTk",
+        "titleRu",
+        "descriptionTk",
+        "descriptionRu",
+        "category",
+        "priceTmt",
+        "imageUrl",
+        "sizes",
+        "colors",
+        "inStock",
+        "featured",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order placed directly on storefront.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "pattern": "^MS-[0-9]{4,8}$",
+          "maxLength": 16,
+          "description": "Human-friendly order reference code"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Customer full name"
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "description": "Phone Number / WhatsApp / IMO / Telegram handle"
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Turkmenistan delivery city"
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240,
+          "description": "Customer delivery street/building address"
+        },
+        "instagramHandle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64,
+          "description": "Optional Instagram username"
+        },
+        "customerNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Optional customer delivery note"
+        },
+        "adminNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Internal sourcing note for sellers"
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered line items (1 to 20 items)"
+        },
+        "totalTmt": {
+          "type": "number",
+          "description": "Total order price in TMT"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Bought", "Shipped", "Delivered"],
+          "description": "Fulfillment status managed by sellers"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD"],
+          "description": "Cash on delivery payment method"
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["courier", "pickup"],
+          "description": "Courier door delivery or pickup point"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["tk", "ru"],
+          "description": "Preferred customer language"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of order creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update"
+        }
+      },
+      "required": [
+        "orderCode",
+        "customerName",
+        "customerPhone",
+        "city",
+        "deliveryAddress",
+        "customerNote",
+        "adminNote",
+        "items",
+        "totalTmt",
+        "status",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomRequest": {
+      "title": "CustomRequest",
+      "description": "Customer request for an unlisted item to source in Vietnam.",
+      "type": "object",
+      "properties": {
+        "requestCode": {
+          "type": "string",
+          "pattern": "^REQ-[0-9]{4,8}$",
+          "maxLength": 16,
+          "description": "Human-friendly custom request code"
+        },
+        "itemTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Requested item name or brand"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 800,
+          "description": "Details, link, size, color preferences"
+        },
+        "desiredSize": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Desired size"
+        },
+        "desiredColor": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Desired color"
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Requested quantity"
+        },
+        "referenceUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 150000,
+          "description": "Optional link or compressed reference image"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Customer full name"
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "description": "Customer contact"
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Delivery city"
+        },
+        "instagramHandle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64,
+          "description": "Optional Instagram username"
+        },
+        "adminNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Seller sourcing note"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Bought", "Shipped", "Delivered"],
+          "description": "Fulfillment status managed by sellers"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["tk", "ru"],
+          "description": "Preferred customer language"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "requestCode",
+        "itemTitle",
+        "description",
+        "desiredSize",
+        "desiredColor",
+        "quantity",
+        "referenceUrl",
+        "customerName",
+        "customerPhone",
+        "city",
+        "instagramHandle",
+        "adminNote",
+        "status",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public boutique product catalog managed by authenticated sellers."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders creatable by shoppers, readable/updatable/deletable only by authenticated sellers."
+    },
+    "/customRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/CustomRequest" },
+      "description": "Unlisted item requests creatable by shoppers, readable/updatable/deletable only by authenticated sellers."
+    }
+  }
+}

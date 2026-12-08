@@ -1,0 +1,197 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Authenticated seller accounts created in mystyle-tm Firebase Console (Email/Password)
+    function isSeller() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+               'titleTk', 'titleRu', 'descriptionTk', 'descriptionRu',
+               'category', 'priceTmt', 'imageUrl', 'sizes', 'colors',
+               'inStock', 'featured', 'createdByUid', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'name', 'titleTk', 'titleRu', 'descriptionTk', 'descriptionRu',
+               'category', 'priceTmt', 'imageUrl', 'sizes', 'colors',
+               'inStock', 'featured', 'createdByUid', 'createdAt', 'updatedAt'
+             ]) &&
+             data.titleTk is string && data.titleTk.size() >= 2 && data.titleTk.size() <= 120 &&
+             data.titleRu is string && data.titleRu.size() >= 2 && data.titleRu.size() <= 120 &&
+             data.descriptionTk is string && data.descriptionTk.size() <= 800 &&
+             data.descriptionRu is string && data.descriptionRu.size() <= 800 &&
+             data.category in ['clothes', 'shoes', 'luxury', 'other'] &&
+             (data.priceTmt is int || data.priceTmt is float) && data.priceTmt > 0 && data.priceTmt <= 1000000 &&
+             data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 150000 &&
+             data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 16 &&
+             data.sizes[0] is string && data.sizes[0].size() >= 1 && data.sizes[0].size() <= 24 &&
+             data.colors is list && data.colors.size() >= 1 && data.colors.size() <= 12 &&
+             data.colors[0] is map &&
+             data.inStock is bool &&
+             data.featured is bool &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidOrderBase(data) {
+      return data.keys().hasAll([
+               'orderCode', 'customerName', 'customerPhone', 'city',
+               'deliveryAddress', 'customerNote', 'adminNote', 'items',
+               'totalTmt', 'status', 'language', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'orderCode', 'customerName', 'customerPhone', 'city',
+               'deliveryAddress', 'instagramHandle', 'customerNote', 'adminNote', 'items',
+               'totalTmt', 'status', 'paymentMethod', 'deliveryMethod',
+               'language', 'createdAt', 'updatedAt'
+             ]) &&
+             data.orderCode is string && data.orderCode.size() >= 5 && data.orderCode.size() <= 16 &&
+             data.orderCode.matches('^MS-[0-9]{4,8}$') &&
+             data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+             data.customerPhone is string && data.customerPhone.size() >= 3 && data.customerPhone.size() <= 64 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+             data.deliveryAddress is string && data.deliveryAddress.size() >= 3 && data.deliveryAddress.size() <= 240 &&
+             (!('instagramHandle' in data) || (data.instagramHandle is string && data.instagramHandle.size() <= 64)) &&
+             data.customerNote is string && data.customerNote.size() <= 400 &&
+             data.adminNote is string && data.adminNote.size() <= 400 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 20 &&
+             data.items[0] is map &&
+             (data.totalTmt is int || data.totalTmt is float) && data.totalTmt > 0 && data.totalTmt <= 10000000 &&
+             data.status in ['New', 'Bought', 'Shipped', 'Delivered'] &&
+             (!('paymentMethod' in data) || data.paymentMethod == 'COD') &&
+             (!('deliveryMethod' in data) || data.deliveryMethod in ['courier', 'pickup']) &&
+             data.language in ['tk', 'ru'] &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidCustomRequestBase(data) {
+      return data.keys().hasAll([
+               'requestCode', 'itemTitle', 'description', 'desiredSize',
+               'desiredColor', 'quantity', 'referenceUrl', 'customerName',
+               'customerPhone', 'city', 'instagramHandle', 'adminNote',
+               'status', 'language', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'requestCode', 'itemTitle', 'description', 'desiredSize',
+               'desiredColor', 'quantity', 'referenceUrl', 'customerName',
+               'customerPhone', 'city', 'instagramHandle', 'adminNote',
+               'status', 'language', 'createdAt', 'updatedAt'
+             ]) &&
+             data.requestCode is string && data.requestCode.size() >= 6 && data.requestCode.size() <= 16 &&
+             data.requestCode.matches('^REQ-[0-9]{4,8}$') &&
+             data.itemTitle is string && data.itemTitle.size() >= 2 && data.itemTitle.size() <= 140 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 800 &&
+             data.desiredSize is string && data.desiredSize.size() <= 40 &&
+             data.desiredColor is string && data.desiredColor.size() <= 40 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 50 &&
+             data.referenceUrl is string && data.referenceUrl.size() <= 150000 &&
+             data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100 &&
+             data.customerPhone is string && data.customerPhone.size() >= 3 && data.customerPhone.size() <= 64 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+             data.instagramHandle is string && data.instagramHandle.size() <= 64 &&
+             data.adminNote is string && data.adminNote.size() <= 400 &&
+             data.status in ['New', 'Bought', 'Shipped', 'Delivered'] &&
+             data.language in ['tk', 'ru'] &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /products/{productId} {
+      allow get, list: if true;
+
+      allow create: if isSeller() &&
+                       isValidId(productId) &&
+                       isValidProduct(incoming()) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      allow update: if isSeller() &&
+                       isValidId(productId) &&
+                       isValidProduct(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'titleTk', 'titleRu', 'descriptionTk', 'descriptionRu',
+                         'category', 'priceTmt', 'imageUrl', 'sizes', 'colors',
+                         'inStock', 'featured', 'updatedAt'
+                       ]);
+
+      allow delete: if isSeller() && isValidId(productId);
+    }
+
+    match /orders/{orderId} {
+      allow get, list: if isSeller();
+
+      allow create: if isValidId(orderId) &&
+                       isValidOrderBase(incoming()) &&
+                       incoming().status == 'New' &&
+                       incoming().adminNote == '' &&
+                       incoming().paymentMethod == 'COD' &&
+                       incoming().deliveryMethod in ['courier', 'pickup'] &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      allow update: if isSeller() &&
+                       isValidId(orderId) &&
+                       isValidOrderBase(incoming()) &&
+                       incoming().orderCode == existing().orderCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'adminNote', 'updatedAt'
+                       ]);
+
+      allow delete: if isSeller() && isValidId(orderId);
+    }
+
+    match /customRequests/{requestId} {
+      allow get, list: if isSeller();
+
+      allow create: if isValidId(requestId) &&
+                       isValidCustomRequestBase(incoming()) &&
+                       incoming().status == 'New' &&
+                       incoming().adminNote == '' &&
+                       incoming().createdAt == request.time &&
+                       incoming().updatedAt == request.time;
+
+      allow update: if isSeller() &&
+                       isValidId(requestId) &&
+                       isValidCustomRequestBase(incoming()) &&
+                       incoming().requestCode == existing().requestCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt == request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'status', 'adminNote', 'updatedAt'
+                       ]);
+
+      allow delete: if isSeller() && isValidId(requestId);
+    }
+  }
+}
